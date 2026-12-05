@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Plan, answer, errorText } from "services/birthprep";
+import HospitalCash from "./HospitalCash";
 
 const ghs = (n: number) => `GHS ${Number(n || 0).toFixed(2)}`;
 
@@ -65,6 +66,8 @@ const PlanCard = ({ plan, token, onUpdate }: { plan: Plan; token: string; onUpda
           </ul>
         </>
       )}
+
+      <HospitalCash token={token} />
 
       {plan.bridge?.insureCredit && (
         <div className="bg-faded rounded-xl p-4 mt-6 text-sm"><b>If there is a shortfall.</b> {plan.bridge.insureCredit.note}</div>

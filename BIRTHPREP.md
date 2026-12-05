@@ -62,3 +62,19 @@ the sign-in / sign-up screens; the choice is remembered, sent to the HNN Biller 
 SMS codes and reminders the Biller sends. Strings live in `src/i18n/locales/*.json` (the same catalogs the Biller
 serves at `/i18n/api/catalog/:lang`); any missing key falls back to English. To translate a new screen, use
 `const { t } = useI18n()` and add the key to `en.json` and the other catalogs.
+
+## Security by Design: cash at the hospital only
+
+Each plan card has a **Cash at your hospital** section (`src/pages/BirthPrep/HospitalCash.tsx`), shown when the operator
+has switched hospital withdrawals on in the Biller's Master Control. Savings can only be spent where care is given:
+
+- The saver sets a 4 to 6 digit **withdrawal PIN**, confirmed by a code texted to the plan's phone.
+- **Withdraw cash at the hospital**: choose the amount, confirm with a texted code; a one-time withdrawal code is sent
+  by text. It works with the PIN, only at the plan's hospital, for a few hours, at whichever channels are on: a partner
+  bank's ATMs, an ATM network or switch, or the hospital cashier. Three wrong PINs block the code.
+- Available, held and withdrawn amounts are shown; an open withdrawal can be cancelled.
+- When the operator switches on **offline mode** (digital payments down), the card says so and points to cash at the hospital.
+- If deposits are on, savers can pay cash in at their hospital with their plan number.
+
+Biller endpoints (public, token + texted code): `GET /savings/api/{token}/secure`, `POST .../secure/code`,
+`POST .../secure/pin`, `POST .../secure/withdrawals`, `POST .../secure/withdrawals/{ref}/cancel`.

@@ -45,4 +45,13 @@ const KEY = "birthprep_plans";
 export const savedPlans = (): MyPlan[] => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
 export const rememberPlans = (plans: MyPlan[]) => { try { localStorage.setItem(KEY, JSON.stringify(plans)); } catch { /* private mode */ } };
 export const rememberPlan = (p: MyPlan) => rememberPlans([p, ...savedPlans().filter((x) => x.planNo !== p.planNo)]);
+// Security by Design: cash at the saver's hospital only (one-time code + PIN), optional deposits, offline mode.
+export type SecureStatus = { enabled: boolean; offlineMode: boolean; channels: { key: string; label: string; name: string }[]; deposits: boolean; maxPerWithdrawal: number; codeTtlHours: number };
+export type Withdrawal = { ref: string; amount: number; currency: string; facility: string; status: string; channels: string[]; expiresAt: string; paidAt: string | null; paidVia: string | null; createdAt: string };
+export type SecureView = { status: SecureStatus; balance: { saved: number; withdrawn: number; reserved: number; available: number }; pinSet: boolean; withdrawals: Withdrawal[]; facility: string };
+export const secureView = (token: string) => api.get<SecureView>(`/${encodeURIComponent(token)}/secure`);
+export const sendPlanCode = (token: string) => api.post<{ sent: boolean; to: string; codeSandbox?: string }>(`/${encodeURIComponent(token)}/secure/code`, {});
+export const setPin = (token: string, code: string, pin: string) => api.post<{ ok: boolean }>(`/${encodeURIComponent(token)}/secure/pin`, { code, pin });
+export const requestWithdrawal = (token: string, amount: number, code: string) => api.post<Withdrawal>(`/${encodeURIComponent(token)}/secure/withdrawals`, { amount, code });
+export const cancelWithdrawal = (token: string, ref: string) => api.post<Withdrawal>(`/${encodeURIComponent(token)}/secure/withdrawals/${encodeURIComponent(ref)}/cancel`, {});
 export const errorText = (e: any) => e?.response?.data?.detail || e?.response?.data?.message || e?.response?.data?.error || e?.message || "Something went wrong";
