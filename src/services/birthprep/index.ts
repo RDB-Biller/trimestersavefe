@@ -46,7 +46,7 @@ export const savedPlans = (): MyPlan[] => { try { return JSON.parse(localStorage
 export const rememberPlans = (plans: MyPlan[]) => { try { localStorage.setItem(KEY, JSON.stringify(plans)); } catch { /* private mode */ } };
 export const rememberPlan = (p: MyPlan) => rememberPlans([p, ...savedPlans().filter((x) => x.planNo !== p.planNo)]);
 // Security by Design: cash at the saver's hospital only (one-time code + PIN), optional deposits, offline mode.
-export type SecureStatus = { enabled: boolean; offlineMode: boolean; channels: { key: string; label: string; name: string }[]; deposits: boolean; maxPerWithdrawal: number; codeTtlHours: number };
+export type SecureStatus = { enabled: boolean; offlineMode: boolean; channels: { key: string; label: string; name: string }[]; deposits: boolean; maxPerWithdrawal: number; codeTtlHours: number; emergency?: { active: boolean; since: string | null; perSaverCap: number } };
 export type Withdrawal = { ref: string; amount: number; currency: string; facility: string; status: string; channels: string[]; expiresAt: string; paidAt: string | null; paidVia: string | null; createdAt: string };
 export type SecureView = { status: SecureStatus; balance: { saved: number; withdrawn: number; reserved: number; available: number }; pinSet: boolean; withdrawals: Withdrawal[]; facility: string };
 export const secureView = (token: string) => api.get<SecureView>(`/${encodeURIComponent(token)}/secure`);

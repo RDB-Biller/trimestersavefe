@@ -26,7 +26,8 @@ const HospitalCash = ({ token }: { token: string }) => {
         <h5 className="font-semibold">Cash at your hospital</h5>
         <span className="text-xs px-3 py-1 rounded-full bg-white text-primary">Security by Design</span>
       </div>
-      {v.status.offlineMode && <div className="bg-red-50 text-secondary rounded-xl p-3 text-sm mt-3"><b>Digital payments are down.</b> Your savings are safe. Withdraw cash at {v.facility} with a code and your PIN.</div>}
+      {v.status.emergency?.active && <div className="bg-red-50 text-secondary rounded-xl p-3 text-sm mt-3"><b>State of emergency.</b> Online services are paused to protect your money. Go to {v.facility}: you can withdraw up to {ghs(Math.min(v.balance.available, v.status.emergency.perSaverCap))} there with your PIN only, or pay cash in. No other ATM can be used until systems are back.</div>}
+      {!v.status.emergency?.active && v.status.offlineMode && <div className="bg-red-50 text-secondary rounded-xl p-3 text-sm mt-3"><b>Digital payments are down.</b> Your savings are safe. Withdraw cash at {v.facility} with a code and your PIN.</div>}
       <p className="text-sm mt-2">Your savings can only be spent on care: at {v.facility} or a pharmacy on the network. No one can send them anywhere else, even with your phone or PIN.</p>
       <div className="grid grid-cols-3 gap-2 mt-4 text-center">
         <div className="bg-white rounded-xl p-3"><p className="text-xs text-light_grey_text">Available</p><b>{ghs(v.balance.available)}</b></div>
@@ -42,7 +43,7 @@ const HospitalCash = ({ token }: { token: string }) => {
       ))}
       {msg && <p className="text-sm text-primary mt-3">{msg}</p>}{err && <p className="text-sm text-secondary mt-3">{err}</p>}
       {!mode && <div className="flex gap-3 flex-wrap mt-4">
-        {v.pinSet && <button className="bg-primary text-white rounded-2xl p-3 px-5" onClick={() => setMode("withdraw")}>Withdraw cash at the hospital</button>}
+        {v.pinSet && !v.status.emergency?.active && <button className="bg-primary text-white rounded-2xl p-3 px-5" onClick={() => setMode("withdraw")}>Withdraw cash at the hospital</button>}
         <button className={v.pinSet ? "text-primary font-semibold" : "bg-primary text-white rounded-2xl p-3 px-5"} onClick={() => setMode("pin")}>{v.pinSet ? "Change my PIN" : "Set my withdrawal PIN"}</button>
       </div>}
       {mode && <div className="mt-4">

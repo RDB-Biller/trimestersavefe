@@ -78,3 +78,7 @@ has switched hospital withdrawals on in the Biller's Master Control. Savings can
 
 Biller endpoints (public, token + texted code): `GET /savings/api/{token}/secure`, `POST .../secure/code`,
 `POST .../secure/pin`, `POST .../secure/withdrawals`, `POST .../secure/withdrawals/{ref}/cancel`.
+
+**State of emergency (edge computing).** When the operator declares a state of emergency, online withdrawals pause and the
+card tells the saver to go to her own hospital: she can withdraw up to her emergency allowance there with her PIN only,
+or pay cash in, and no other ATM can be used until systems are back online.
